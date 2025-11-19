@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: solana-scam-detector
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+
+    # Volumes
+    volumes:
+      - ./models:/app/models:ro # read-only models 
+      - ./logs:/app/logs # persistent logs
+
+    # Healthcheck
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s # Give app time to start
+
+    # Environment variables (optional)
+    env_file:
+      - .env
+
+    # Resource limits (optional)
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
